@@ -101,7 +101,7 @@ irresoluble.
 | 20 | 4.01 | 1.05 | 2.09 | 0.710 | 0.609 | 0.617 |
 | 25 | 4.01 | 1.08 | 2.13 | 0.813 | 0.511 | 0.350 |
 
-Media de cinco réplicas. El B&B es exacto en N = 10 (3,63 millones de nodos) y
+Media de cinco réplicas. El B&B es exacto en N = 10 (explora 953.154 nodos de 10!) y
 cualquier-tiempo en el resto; la heurística geométrica es la más rápida y
 competitiva hasta N = 15.
 
