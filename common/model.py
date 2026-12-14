@@ -1,4 +1,10 @@
-"""Modelo de instancia, evaluación de rutas y métricas multiobjetivo."""
+"""Modelo de instancia, evaluación de rutas y métricas multiobjetivo.
+
+Cada par de nodos tiene un tramo que evita las zonas no-fly: si el segmento
+directo es visible se usa tal cual y, si no, el dron las rodea por sus vértices
+(ver ``common.visibility``). La distancia, el riesgo y el consumo se calculan
+sobre el tramo completo.
+"""
 
 from __future__ import annotations
 
@@ -9,6 +15,7 @@ from pathlib import Path
 from typing import Iterable, Sequence
 
 from common.geometry import dist, segment_inside_length, segment_polygon_intersects
+from common.visibility import VisibilityGraph
 
 Point = tuple[float, float]
 
@@ -48,29 +55,47 @@ class Instance:
     risk: list[list[float]] = field(init=False, repr=False)
     consumption: list[list[float]] = field(init=False, repr=False)
     feasible_edge: list[list[bool]] = field(init=False, repr=False)
+    direct: list[list[bool]] = field(init=False, repr=False)
+    _graph: VisibilityGraph = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
+        self._graph = VisibilityGraph([z.vertices for z in self.no_fly])
         n = len(self.nodes)
         self.distance = [[math.inf] * n for _ in range(n)]
         self.risk = [[math.inf] * n for _ in range(n)]
         self.consumption = [[math.inf] * n for _ in range(n)]
         self.feasible_edge = [[False] * n for _ in range(n)]
+        self.direct = [[False] * n for _ in range(n)]
+        obstacles = [z.vertices for z in self.no_fly]
         for i, a in enumerate(self.nodes):
             for j, b in enumerate(self.nodes):
                 if i == j:
                     continue
-                if any(segment_polygon_intersects(a.point, b.point, z.vertices) for z in self.no_fly):
+                straight = not any(segment_polygon_intersects(a.point, b.point, z) for z in obstacles)
+                path = [a.point, b.point] if straight else self._graph.shortest_path(a.point, b.point)
+                if path is None:
                     continue
-                d = dist(a.point, b.point)
-                risk = self.base_risk_rate * d
-                for z in self.risk_zones:
-                    inside = segment_inside_length(a.point, b.point, z.vertices)
-                    if inside > 0.0:
-                        risk += z.weight * inside
-                self.distance[i][j] = d
+                self.direct[i][j] = straight
+                self.distance[i][j] = sum(dist(p, q) for p, q in zip(path, path[1:]))
+                risk = 0.0
+                for p, q in zip(path, path[1:]):
+                    risk += self.base_risk_rate * dist(p, q)
+                    for z in self.risk_zones:
+                        inside = segment_inside_length(p, q, z.vertices)
+                        if inside > 0.0:
+                            risk += z.weight * inside
                 self.risk[i][j] = risk
-                self.consumption[i][j] = self.consumption_rate * d + self.consumption_fixed
+                self.consumption[i][j] = (
+                    self.consumption_rate * self.distance[i][j] + self.consumption_fixed
+                )
                 self.feasible_edge[i][j] = True
+
+    def leg_path(self, i: int, j: int) -> list[Point]:
+        """Puntos del tramo i→j, rodeando las zonas no-fly cuando hace falta."""
+        if self.direct[i][j]:
+            return [self.nodes[i].point, self.nodes[j].point]
+        path = self._graph.shortest_path(self.nodes[i].point, self.nodes[j].point)
+        return path if path is not None else []
 
     @property
     def n(self) -> int:
@@ -102,14 +127,15 @@ class Instance:
             total_r += self.risk[a][b]
             total_c += self.consumption[a][b]
 
-        # Recargas: se carga en una estación solo si la energía restante no
-        # alcanza para el siguiente tramo hasta otra estación (o el hub).
-        charge_positions = [i for i, v in enumerate(route) if self.nodes[v].charge]
-        if charge_positions[-1] != len(route) - 1:
-            charge_positions.append(len(route) - 1)
+        # Política voraz de recarga: se carga en una estación solo cuando la
+        # energía restante no alcanza para el siguiente tramo hasta otra
+        # estación o hasta el hub.
+        stops = [i for i, v in enumerate(route) if self.nodes[v].charge]
+        if stops[-1] != len(route) - 1:
+            stops.append(len(route) - 1)
         recharges = 0
         remaining = self.capacity
-        for p, q in zip(charge_positions, charge_positions[1:]):
+        for p, q in zip(stops, stops[1:]):
             leg_energy = 0.0
             for a, b in zip(route[p:q], route[p + 1 : q + 1]):
                 leg_energy += self.consumption[a][b]
@@ -119,6 +145,8 @@ class Instance:
                 recharges += 1
                 remaining = self.capacity
             remaining -= leg_energy
+        if remaining < -1e-9:
+            return None
         return {
             "distance": total_d,
             "risk": total_r,
@@ -126,6 +154,10 @@ class Instance:
             "consumption": total_c,
             "order": tuple(order),
         }
+
+    def route_energy(self, order: Sequence[int]) -> float:
+        route = self.route_nodes(order)
+        return sum(self.consumption[a][b] for a, b in zip(route, route[1:]))
 
     def lower_bounds(self, weights: tuple[float, float, float]) -> tuple[list[float], list[float], list[float]]:
         """Cotas de insumo/salida por nodo para ramificación y poda."""

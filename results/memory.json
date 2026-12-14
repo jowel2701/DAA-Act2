@@ -3,84 +3,72 @@
     "instance": "urban_n10",
     "n": 10,
     "algo": "exact_bb",
-    "peak_py_mb": 0.7321128845214844,
-    "elapsed": 0.6920718199980911
+    "peak_py_mb": 0.04302978515625
   },
   {
     "instance": "urban_n10",
     "n": 10,
     "algo": "geo_heuristic",
-    "peak_py_mb": 0.00800323486328125,
-    "elapsed": 0.21546293998835608
+    "peak_py_mb": 0.00634765625
   },
   {
     "instance": "urban_n10",
     "n": 10,
     "algo": "metaheuristic",
-    "peak_py_mb": 0.0074005126953125,
-    "elapsed": 2.003381599992281
+    "peak_py_mb": 0.00946044921875
   },
   {
     "instance": "urban_n15",
     "n": 15,
     "algo": "exact_bb",
-    "peak_py_mb": 0.009307861328125,
-    "elapsed": 1.4795115499873646
+    "peak_py_mb": 0.0714883804321289
   },
   {
     "instance": "urban_n15",
     "n": 15,
     "algo": "geo_heuristic",
-    "peak_py_mb": 0.0099639892578125,
-    "elapsed": 0.6005797600082587
+    "peak_py_mb": 0.00586700439453125
   },
   {
     "instance": "urban_n15",
     "n": 15,
     "algo": "metaheuristic",
-    "peak_py_mb": 0.01015472412109375,
-    "elapsed": 2.0539636710018385
+    "peak_py_mb": 0.0120697021484375
   },
   {
     "instance": "urban_n20",
     "n": 20,
     "algo": "exact_bb",
-    "peak_py_mb": 0.01141357421875,
-    "elapsed": 1.4915279510023538
+    "peak_py_mb": 0.09580230712890625
   },
   {
     "instance": "urban_n20",
     "n": 20,
     "algo": "geo_heuristic",
-    "peak_py_mb": 0.016326904296875,
-    "elapsed": 1.0917348199873231
+    "peak_py_mb": 0.00748443603515625
   },
   {
     "instance": "urban_n20",
     "n": 20,
     "algo": "metaheuristic",
-    "peak_py_mb": 0.0175323486328125,
-    "elapsed": 2.070217330008745
+    "peak_py_mb": 0.0161895751953125
   },
   {
     "instance": "urban_n25",
     "n": 25,
     "algo": "exact_bb",
-    "peak_py_mb": 0.01570892333984375,
-    "elapsed": 1.5580325209884904
+    "peak_py_mb": 0.11862945556640625
   },
   {
     "instance": "urban_n25",
     "n": 25,
     "algo": "geo_heuristic",
-    "peak_py_mb": 0.0205535888671875,
-    "elapsed": 1.1232132999866735
+    "peak_py_mb": 0.00927734375
   },
   {
     "instance": "urban_n25",
     "n": 25,
     "algo": "metaheuristic",
-    "peak_py_mb": 0.0222015380859375,
-    "elapsed": 2.1721167610085104
+    "peak_py_mb": 0.0237884521484375
   }
 ]

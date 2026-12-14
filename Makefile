@@ -19,6 +19,4 @@ test:
 	$(PYTHON) -m unittest discover -s tests -v
 
 clean:
-	rm -rf results/raw.json results/memory.json results/summary.csv results/summary.json
-	rm -rf results/figures/*.png
 	find . -type d -name __pycache__ -prune -exec rm -rf {} +
